@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6e8da">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="습관 펫">
+<meta name="format-detection" content="telephone=no">
+<title>습관 펫</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <main id="screens">
+    <!-- 홈 -->
+    <section class="screen active" id="screen-home" data-screen="home">
+      <div id="stage">
+        <canvas id="pet-canvas" aria-label="펫. 손가락으로 돌려 볼 수 있어요"></canvas>
+        <div class="stage-top">
+          <span class="pill" id="today-label"></span>
+          <span class="pill strong" id="stage-badge"></span>
+        </div>
+        <div id="toast" role="status" aria-live="polite"></div>
+      </div>
+      <div id="panel">
+        <div class="panel-head">
+          <h2 id="panel-title">오늘의 습관</h2>
+          <button class="link-btn" id="day-toggle" type="button">어제 기록 추가</button>
+        </div>
+        <div class="habits" id="habits"></div>
+        <div class="gauge">
+          <div class="gauge-row"><strong id="gauge-stage"></strong><span id="gauge-next"></span></div>
+          <div class="bar" id="gauge-bar"><div class="fill" id="gauge-fill"></div></div>
+          <div class="stats" id="gauge-stats"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 기록 -->
+    <section class="screen" id="screen-records" data-screen="records">
+      <header class="screen-head"><h1>기록</h1></header>
+      <div class="scroll">
+        <div class="card cal-card">
+          <div class="cal-nav">
+            <button type="button" class="icon-btn" id="cal-prev" aria-label="이전 달">‹</button>
+            <strong id="cal-title"></strong>
+            <button type="button" class="icon-btn" id="cal-next" aria-label="다음 달">›</button>
+          </div>
+          <div class="cal-week"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+          <div class="cal-grid" id="cal-grid"></div>
+          <div class="cal-legend" id="cal-legend"></div>
+        </div>
+        <div class="card" id="cal-detail"></div>
+        <div class="card" id="cal-summary"></div>
+      </div>
+    </section>
+
+    <!-- 도감 -->
+    <section class="screen" id="screen-dex" data-screen="dex">
+      <header class="screen-head"><h1>도감</h1></header>
+      <div class="scroll">
+        <div class="dex-grid" id="dex-grid"></div>
+        <p class="empty" id="dex-empty">아직 다 자란 펫이 없어요.<br>60점을 모으면 이곳에 모여요.</p>
+        <section class="lab" id="lab-list" hidden></section>
+      </div>
+    </section>
+
+    <!-- 설정 -->
+    <section class="screen" id="screen-settings" data-screen="settings">
+      <header class="screen-head"><h1>설정</h1></header>
+      <div class="scroll">
+        <form class="card" id="names-form">
+          <h3>습관 이름</h3>
+          <p class="hint">이름을 바꿔도 지난 기록은 그대로 유지돼요.</p>
+          <div id="names-fields"></div>
+          <button class="primary" type="submit">이름 저장</button>
+        </form>
+        <div class="card">
+          <h3>데이터 백업</h3>
+          <p class="hint">기록은 이 기기에만 저장돼요. 가끔 내보내기로 백업해 두세요. Safari와 홈 화면 앱은 저장 공간이 서로 달라요.</p>
+          <div class="btn-row">
+            <button class="secondary" type="button" id="export-btn">내보내기 (JSON)</button>
+            <label class="secondary file-btn">가져오기<input type="file" id="import-input" accept="application/json,.json"></label>
+          </div>
+          <p class="hint" id="storage-status"></p>
+        </div>
+        <div class="card">
+          <h3>규칙</h3>
+          <ul class="rules">
+            <li>습관마다 하루 1번, 1점. 하루는 새벽 4시에 바뀌어요.</li>
+            <li>오늘 누른 기록은 다시 눌러 취소할 수 있어요. 어제 기록까지만 뒤늦게 추가할 수 있어요.</li>
+            <li>알 0점 → 아기 3점 → 어린이 15점 → 청소년 35점 → 완성 60점</li>
+            <li>알에서 어떤 종이 태어날지는 알마다 달라요: 말랑이, 멍냥이, 삐약이, 몽실이, 꼬마룡, 거부기, 개굴이.</li>
+            <li>운동은 허벅지·팔 근육을 키우고 머리띠·복근·손목 밴드를, 공부는 눈을 초롱초롱하게 하고 안경·학사모를, 일찍 일어나기는 몸 색을 따뜻하게 하고 해님 머리핀·해바라기 갈기를 만들어요.</li>
+            <li>7일 연속이면 무늬가, 3일 이상 쉬었다 돌아오면 별 흔적이 생겨요. 쉬어도 펫은 아프거나 작아지지 않아요.</li>
+          </ul>
+          <p class="hint" id="app-version"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 조합 실험실 (테스트용) -->
+  <div class="overlay dim" id="lab" hidden>
+    <div class="sheet lab-sheet" id="lab-sheet" role="dialog" aria-label="조합 실험실">
+      <h2 id="lab-name"></h2>
+      <p id="lab-sub"></p>
+      <div class="lab-stage"><canvas id="lab-canvas" aria-label="펫 3D 미리보기 (손가락으로 돌리기)"></canvas></div>
+      <div id="lab-controls"></div>
+    </div>
+  </div>
+
+  <nav id="tabs" aria-label="화면">
+    <button type="button" data-tab="home" class="active"><span class="ti">🏠</span>홈</button>
+    <button type="button" data-tab="records"><span class="ti">📅</span>기록</button>
+    <button type="button" data-tab="dex"><span class="ti">📖</span>도감</button>
+    <button type="button" data-tab="settings"><span class="ti">⚙️</span>설정</button>
+  </nav>
+</div>
+
+<!-- 완성 흐름: 축하 → 이름 → 성장 기록 카드 -->
+<div class="overlay" id="finale" hidden>
+  <div class="confetti" id="confetti"></div>
+  <div class="sheet" id="finale-sheet"></div>
+</div>
+
+<!-- 도감 상세 -->
+<div class="overlay dim" id="detail" hidden>
+  <div class="sheet" id="detail-sheet"></div>
+</div>
+
+<!-- 개발용 -->
+<div id="debug" hidden>
+  <button type="button" class="debug-head" id="dbg-toggle">🛠 디버그 <span id="dbg-date"></span></button>
+  <div class="debug-body closed" id="dbg-body">
+    <div class="debug-row"><button type="button" id="dbg-next">하루 넘기기</button><button type="button" id="dbg-reset">초기화</button></div>
+    <div class="debug-row">
+      <select id="dbg-pattern" aria-label="채우기 방식">
+        <option value="random">무작위 (쉬는 날 포함)</option>
+        <option value="all">매일 3개</option>
+        <option value="rotate">골고루 번갈아</option>
+        <option value="exercise">운동만</option>
+        <option value="study">공부만</option>
+        <option value="wake">일찍 일어나기만</option>
+      </select>
+      <button type="button" id="dbg-fill">30일치 채우기</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

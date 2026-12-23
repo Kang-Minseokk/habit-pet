@@ -1,0 +1,9 @@
+{
+  "name": "habit-pet",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "e2e": "node .devtools/e2e.mjs"
+  }
+}

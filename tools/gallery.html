@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>펫 비교 갤러리 (개발용)</title>
+<style>
+  body { margin: 0; padding: 24px; font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; background: linear-gradient(#f8eee3, #efdccb); color: #4b3b31; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  p.sub { margin: 0 0 18px; color: #8a7466; font-size: 14px; }
+  .row { display: flex; gap: 14px; flex-wrap: wrap; }
+  .card { width: 260px; background: rgba(255,250,243,0.75); border-radius: 22px; padding: 10px 10px 14px; box-shadow: 0 6px 18px rgba(120,80,50,0.08); }
+  .card canvas { width: 240px; height: 290px; display: block; margin: 0 auto; }
+  .card h2 { font-size: 17px; margin: 6px 4px 4px; }
+  .card .meta { font-size: 12.5px; color: #7a6457; margin: 0 4px; line-height: 1.5; }
+  body.big .card { width: 440px; } body.wide .card { width: 200px; } body.wide .card canvas { width: 190px; height: 240px; } body.big .card canvas { width: 420px; height: 520px; }
+  nav a { margin-right: 12px; color: #b0643f; }
+</style>
+</head>
+<body>
+<nav><a href="?set=species">종 7가지</a><a href="?set=combos">조합 10가지</a><a href="?set=variety">시드별 개체</a><a href="?set=habits">습관별 30일</a><a href="?set=stages">5단계</a><a href="?set=seeds">시드별</a><a href="?set=marks">무늬·별</a></nav>
+<h1 id="title"></h1>
+<p class="sub" id="sub"></p>
+<div class="row" id="row"></div>
+<script type="module" src="gallery.js"></script>
+</body>
+</html>

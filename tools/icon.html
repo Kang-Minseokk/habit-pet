@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>아이콘 만들기 (개발용)</title>
+<style>html,body{margin:0;background:transparent}#box{width:512px;height:512px;background:radial-gradient(circle at 50% 40%,#fff8ef 0%,#f6e3d0 70%,#efcfb5 100%);display:flex;align-items:flex-end;justify-content:center;overflow:hidden}canvas{width:470px;height:470px}</style></head>
+<body><div id="box"><canvas id="c"></canvas></div>
+<script type="module">
+import { computeAppearance } from '../js/growth.js';
+import { PetView } from '../js/petview.js';
+import { addDays } from '../js/days.js';
+const ids = ['exercise','study','wake'];
+const recs = [];
+for (let i = 0; i < 26; i++) recs.push({ d: addDays('2026-01-01', i), h: ids[i % 3] });
+const a = computeAppearance(recs, 3333);
+const v = new PetView(document.getElementById('c'), { interactive: false, animate: false, frame: 'fit', rotation: 0.3, preserve: true });
+v.setAppearance(a);
+v.setFrame({ h: v.petFrame.h * 1.04, r: v.petFrame.r * 1.0 });
+v.renderOnce();
+window.__ready = true;
+</script></body></html>
