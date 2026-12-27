@@ -44,6 +44,17 @@ export const SPECIES = {
 };
 export const SPECIES_IDS = Object.keys(SPECIES);
 
+// 성격 (시드). 몸 모양은 그대로이고 눈꺼풀·눈썹·입·평소 몸짓으로 드러난다 (화면 전용, 출력물과 무관).
+export const PERSONALITIES = {
+  cheerful: { name: '명랑', desc: '잘 웃고 자주 깡충 뛴다' },
+  sleepy: { name: '느긋', desc: '눈이 반쯤 감기고 꾸벅꾸벅 존다' },
+  shy: { name: '수줍', desc: '볼이 빨갛고 눈을 살짝 피한다' },
+  proud: { name: '의젓', desc: '눈썹에 힘을 주고 가슴을 편다' },
+  curious: { name: '호기심', desc: '고개를 갸웃하며 두리번거린다' },
+  mischief: { name: '장난꾸러기', desc: '혀를 내밀고 몸을 들썩인다' },
+};
+export const PERSONALITY_IDS = Object.keys(PERSONALITIES);
+
 /** 종에 맞게 고친 특징 (귀·꼬리·볏). 예전 기록처럼 종이 없으면 말랑이. */
 export function speciesTraits(t) {
   const species = SPECIES[t.species] ? t.species : 'mochi';
@@ -60,6 +71,8 @@ export function speciesTraits(t) {
     tailType: fit(t.tailType, S.tails, TAIL_TYPES),
     crest,
     coat: COAT_TYPES.includes(t.coat) ? t.coat : 'plain',
+    personality: PERSONALITIES[t.personality] ? t.personality : 'cheerful',
+    tone: typeof t.tone === 'number' ? t.tone : 0,
   };
 }
 // 기본 몸 색(서늘한 파스텔). 일찍 일어나기를 하면 따뜻한 색으로 옮겨 간다.
@@ -157,6 +170,9 @@ export function seedTraits(seed) {
   // v3: 종과 털 무늬
   out.species = pick(SPECIES_IDS);
   out.coat = pick(['plain', 'plain', 'twotone', 'socks', 'patch']);
+  // v4: 성격과 종별 색 (0~1, 종마다 고른 색 묶음 중 하나)
+  out.personality = pick(PERSONALITY_IDS);
+  out.tone = r3(r());
   return out;
 }
 

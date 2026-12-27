@@ -1,7 +1,7 @@
 // 서비스 워커: 오프라인 실행 + 새 버전 배포 시 옛 캐시 정리.
 // 배포할 때 VERSION을 올리면 옛 캐시가 지워진다. 올리는 것을 잊어도
 // 온라인일 때는 항상 네트워크를 먼저 보므로 새 파일이 반영된다.
-const VERSION = 'v1.2.0';
+const VERSION = 'v1.3.0';
 const CACHE = `habit-pet-${VERSION}`;
 const FILES = [
   './',

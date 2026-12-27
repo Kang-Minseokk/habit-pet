@@ -64,27 +64,72 @@ function toHsl([r, g, b]) {
   return [h * 60, s, l];
 }
 
-/** 팔레트 (sRGB 0~1). 일찍 일어나기(warmth)를 할수록 서늘한 기본색 → 밝고 따뜻한 살구색 */
+// 종별 색 묶음 (시드의 tone으로 하나를 고른다). 말랑이는 예전처럼 시드 색상(hue)을 쓴다.
+//  h·s·l = 몸 색, belly = 배·주둥이 색, plate = 골판, shell = 등딱지, iris = 눈동자
+const SPECIES_TONES = {
+  pup: [
+    { h: 27, s: 0.66, l: 0.63, belly: [38, 0.55, 0.94] }, // 주황 + 크림 (시바 같은)
+    { h: 38, s: 0.45, l: 0.8, belly: [40, 0.45, 0.96] }, // 크림
+    { h: 20, s: 0.34, l: 0.45, belly: [30, 0.4, 0.86] }, // 초코
+    { h: 215, s: 0.08, l: 0.72, belly: [0, 0, 0.97] }, // 회색 + 흰 배
+  ],
+  chick: [
+    { h: 50, s: 0.95, l: 0.68 }, // 레몬
+    { h: 40, s: 0.92, l: 0.72 }, // 버터
+    { h: 35, s: 0.4, l: 0.94, belly: [45, 0.7, 0.86] }, // 하양
+    { h: 18, s: 0.78, l: 0.76 }, // 살구
+  ],
+  seal: [
+    { h: 210, s: 0.14, l: 0.77 }, // 은회색
+    { h: 205, s: 0.24, l: 0.63 }, // 푸른 회색
+    { h: 35, s: 0.25, l: 0.92, belly: [35, 0.2, 0.97] }, // 새하양
+    { h: 225, s: 0.1, l: 0.55 }, // 진회색
+  ],
+  dino: [
+    { h: 148, s: 0.46, l: 0.6, plate: [32, 0.9, 0.62] }, // 민트 + 주황 골판
+    { h: 12, s: 0.66, l: 0.69, plate: [178, 0.55, 0.48] }, // 산호 + 청록 골판
+    { h: 265, s: 0.4, l: 0.72, plate: [48, 0.92, 0.6] }, // 라일락 + 노랑 골판
+    { h: 190, s: 0.5, l: 0.56, plate: [340, 0.65, 0.68] }, // 청록 + 분홍 골판
+  ],
+  turtle: [
+    { h: 112, s: 0.34, l: 0.62, shell: [30, 0.48, 0.44] }, // 연두 + 갈색 등딱지
+    { h: 160, s: 0.36, l: 0.6, shell: [40, 0.6, 0.5] }, // 청록 + 호박색 등딱지
+    { h: 88, s: 0.42, l: 0.66, shell: [15, 0.42, 0.4] }, // 풀색 + 밤색 등딱지
+  ],
+  frog: [
+    { h: 104, s: 0.52, l: 0.55, belly: [58, 0.62, 0.88], iris: [45, 0.9, 0.5] }, // 잎새 초록
+    { h: 78, s: 0.6, l: 0.57, belly: [52, 0.62, 0.9], iris: [30, 0.9, 0.5] }, // 라임
+    { h: 168, s: 0.46, l: 0.52, belly: [48, 0.5, 0.9], iris: [45, 0.9, 0.5] }, // 청개구리
+    { h: 345, s: 0.52, l: 0.72, belly: [30, 0.6, 0.93], iris: [200, 0.6, 0.45] }, // 분홍 나무개구리
+  ],
+};
+
+/** 팔레트 (sRGB 0~1). 종마다 고유한 색 묶음에서 시작하고, 일찍 일어나기(warmth)를 할수록 햇살 같은 색이 섞인다 */
 export function petPalette(a) {
   a = upgradeAppearance(a);
-  const t = a.traits;
+  const t = speciesTraits(a.traits);
   // 따뜻한 색은 '일찍 일어나기가 차지한 비율'만큼: 아침형이면 살구색, 골고루면 개체 고유의 색이 남는다
   const c = a.counts;
   const total = c ? c.exercise + c.study + c.wake : 0;
   const share = total ? c.wake / total : 0;
   const w = a.warmth * Math.min(1, share * 1.25);
-  // 색상환을 돌면 초록·보라를 거치므로, 햇살 같은 살구색과 섞은 뒤 밝기·채도를 올린다
-  const base = hsl(t.hue, 0.42, 0.71);
-  const mixed = mix(base, SUNNY, Math.min(0.8, w * 0.9));
+  const tones = SPECIES_TONES[t.species];
+  const tone = tones ? tones[Math.min(tones.length - 1, Math.floor(t.tone * tones.length))] : null;
+  // 말랑이: 서늘한 파스텔 → 살구색 (예전과 같은 색). 다른 종: 종의 색을 지키도록 햇살을 덜 섞는다
+  const base = tone ? hsl(tone.h, tone.s, tone.l) : hsl(t.hue, 0.42, 0.71);
+  const mixed = mix(base, SUNNY, Math.min(tone ? 0.42 : 0.8, w * (tone ? 0.5 : 0.9)));
   const [mh, ms, ml] = toHsl(mixed);
   const hue = mh;
-  const sat = Math.max(ms, 0.42 + 0.3 * w);
-  const lig = Math.min(0.82, ml + 0.05 * w);
+  const sat = tone ? ms : Math.max(ms, 0.42 + 0.3 * w);
+  const lig = tone ? ml : Math.min(0.82, ml + 0.05 * w);
   const body = hsl(hue, sat, lig);
-  return {
+  const toneCol = (k, fb) => (tone && tone[k] ? hsl(...tone[k]) : fb);
+  const belly = toneCol('belly', mix(body, CREAM, 0.72));
+  const shellC = toneCol('shell', mix(hsl(92, 0.38, 0.5), body, 0.22));
+  const pal = {
     hue,
     body,
-    belly: mix(body, CREAM, 0.72),
+    belly,
     spot: hsl(hue + t.spotHueShift, Math.min(0.9, sat + 0.2), lig - 0.25),
     horn: mix(hsl(36, 0.5, 0.84), body, 0.12),
     inner: hsl(350, 0.62, 0.83),
@@ -92,7 +137,7 @@ export function petPalette(a) {
     star: hsl(45, 0.92, 0.6),
     eye: [0.17, 0.13, 0.12],
     egg: mix(body, CREAM, 0.78),
-    abs: mix(mix(body, CREAM, 0.72), body, 0.45),
+    abs: mix(belly, body, 0.45),
     // 운동 밴드: 몸이 따뜻한 색이면 청록, 서늘한 색이면 산호색 (몸 색과 잘 구별되게)
     band: hue < 70 || hue > 300 ? hsl(188, 0.62, 0.5) : hsl(6, 0.78, 0.62),
     cap: [0.2, 0.22, 0.32],
@@ -100,20 +145,22 @@ export function petPalette(a) {
     frame: [0.24, 0.17, 0.14],
     sun: hsl(48, 0.98, 0.6),
     ray: hsl(22, 0.95, 0.58),
-    mane: hsl(44, 0.95, 0.68),
+    // 꽃잎: 노란 몸에서는 주황빛으로 (몸과 구별되게)
+    mane: hue > 30 && hue < 70 && sat > 0.6 ? hsl(28, 0.95, 0.62) : hsl(46, 0.96, 0.62),
     eggSpot: hsl(hue, sat + 0.05, lig - 0.06),
     // 종별 부위
     nose: [0.24, 0.16, 0.15],
     beak: hsl(34, 0.95, 0.6),
     claw: mix(hsl(36, 0.5, 0.84), body, 0.1),
-    // 등딱지: 몸 색과 상관없이 알아보기 쉬운 올리브빛 (몸 색이 조금 섞임)
-    shell: mix(hsl(92, 0.38, 0.5), body, 0.22),
-    scute: mix(hsl(84, 0.42, 0.36), body, 0.15),
+    shell: shellC,
+    scute: mix(shellC, [0.15, 0.1, 0.06], 0.32),
     plastron: mix(hsl(50, 0.6, 0.82), body, 0.15),
-    plate: hsl(hue - 40, Math.min(0.9, sat + 0.2), lig - 0.16),
+    plate: toneCol('plate', hsl(hue - 40, Math.min(0.9, sat + 0.2), lig - 0.16)),
     coat: hsl(hue, Math.min(0.9, sat + 0.12), lig - 0.2),
-    sock: mix(body, CREAM, 0.85),
+    sock: mix(belly, CREAM, 0.5),
+    iris: tone && tone.iris ? hsl(...tone.iris) : null,
   };
+  return pal;
 }
 
 // ---------- 설계도 ----------

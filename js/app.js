@@ -8,7 +8,7 @@ import { PetView } from './petview.js';
 import { saveFile, dataURLToBlob, makeGrowthCard } from './files.js';
 import { initScreens, renderScreens, stlFlow } from './screens.js';
 
-export const APP_VERSION = '1.2.0';
+export const APP_VERSION = '1.3.0';
 const DEBUG = new URLSearchParams(location.search).get('debug') === '1';
 const $ = (s) => document.querySelector(s);
 
